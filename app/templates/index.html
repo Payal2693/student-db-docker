@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Management System</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #eef2f7;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        /* Dashboard cards */
+        .cards {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: #007bff;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            width: 30%;
+            text-align: center;
+        }
+
+        .form-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            padding: 10px;
+            flex: 1;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .add-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .refresh-btn {
+            background: #007bff;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-del {
+            background: red;
+            color: white;
+            padding: 5px 8px;
+            border-radius: 5px;
+        }
+
+        .btn-upd {
+            background: orange;
+            color: white;
+            padding: 5px 8px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>🎓 Student Management Dashboard</h2>
+
+    <!-- Dashboard -->
+    <div class="cards">
+        <div class="card">
+            <h3 id="total">0</h3>
+            <p>Total Students</p>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <div class="form-box">
+        <input id="name" placeholder="Name">
+        <input id="roll" placeholder="Roll No">
+        <input id="marks" placeholder="Marks">
+        <button class="add-btn" onclick="addStudent()">Add</button>
+    </div>
+
+    <button class="refresh-btn" onclick="getStudents()">🔄 Refresh Data</button>
+
+    <!-- Table -->
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Roll No</th>
+                <th>Marks</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="tableData"></tbody>
+    </table>
+
+</div>
+
+<script>
+
+async function addStudent() {
+    await fetch("/add", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            name: document.getElementById("name").value,
+            roll_no: document.getElementById("roll").value,
+            marks: document.getElementById("marks").value
+        })
+    });
+
+    alert("Student Added ✔️");
+    getStudents();
+}
+
+async function deleteStudent(id) {
+    await fetch(`/delete/${id}`, {
+        method: "DELETE"
+    });
+
+    alert("Deleted ✔️");
+    getStudents();
+}
+
+async function updateStudent(id) {
+    let name = prompt("Enter new name");
+    let roll = prompt("Enter new roll no");
+    let marks = prompt("Enter new marks");
+
+    await fetch(`/update/${id}`, {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            name: name,
+            roll_no: roll,
+            marks: marks
+        })
+    });
+
+    alert("Updated ✔️");
+    getStudents();
+}
+
+async function getStudents() {
+    let res = await fetch("/students");
+    let data = await res.json();
+
+    document.getElementById("total").innerText = data.length;
+
+    let table = "";
+
+    data.forEach(s => {
+        table += `
+            <tr>
+                <td>${s.id}</td>
+                <td>${s.name}</td>
+                <td>${s.roll_no}</td>
+                <td>${s.marks}</td>
+                <td>
+                    <button class="btn-upd" onclick="updateStudent(${s.id})">Edit</button>
+                    <button class="btn-del" onclick="deleteStudent(${s.id})">Delete</button>
+                </td>
+            </tr>
+        `;
+    });
+
+    document.getElementById("tableData").innerHTML = table;
+}
+
+getStudents();
+
+</script>
+
+</body>
+</html>
