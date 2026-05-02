@@ -2,8 +2,6 @@
 services:
   db:
     image: mysql:5.7
-    container_name: student-db
-    restart: always
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: student_db
@@ -15,9 +13,7 @@ services:
       - mysql_data:/var/lib/mysql
 
   web:
-    build: .
-    container_name: student-web
-    restart: always
+    image: student-db-docker-web
     ports:
       - "5001:5000"
     depends_on:
@@ -27,7 +23,7 @@ services:
 
 networks:
   student-network:
-    driver: bridge
+    driver: overlay
 
 volumes:
   mysql_data:
